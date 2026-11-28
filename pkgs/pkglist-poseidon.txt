@@ -131,6 +131,7 @@ rsync
 samba
 schedtool
 sddm-kcm
+shellcheck
 snap-pac
 snapper
 spectacle
