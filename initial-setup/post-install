@@ -84,6 +84,7 @@ function firewall_setup ()
         sudo ufw default deny
         sudo ufw allow from 192.168.4.0/24
         sudo ufw allow 5353/udp comment "Avahi; Printer Discovery"
+	sudo ufw limit ssh comment "Limit SSH connections"
         sudo ufw enable
 }
 
