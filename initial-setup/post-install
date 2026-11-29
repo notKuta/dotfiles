@@ -187,6 +187,12 @@ function user_settings_setup()
         git reset --hard
 }
 
+# Disables root account but still allows
+# sudoers to use `sudo` or even `sudo -i` to
+# access the account but of course only after
+# these privleged sudoers have logged themselves in
+sudo passwd --lock root
+
 # Gather variables from past script
 part_root=$(sudo cat /root/partition-root.txt)
 
