@@ -1,1 +1,1 @@
-alias untar='tar -zxvf '
+alias untar='tar -zxvf --one-top-level'

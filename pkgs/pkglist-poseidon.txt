@@ -26,6 +26,7 @@ dust
 efibootmgr
 eza
 fastfetch
+fd
 filelight
 firefox
 firefoxpwa

@@ -1,5 +1,6 @@
 # Set editor
 set -gx EDITOR /usr/bin/nvim
+set -gx BAT_THEME oxocarbon-dark
 
 # Format man pages
 set -x MANROFFOPT "-c"
