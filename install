@@ -1,26 +1,103 @@
 #!/bin/bash
 
+# Define varibales which will be used
 host="$(cat /etc/hostname)"
+operation=
+stow_dir=
+options
 
 printf "\nStarting initialization of symlinks with GNU Stow...\n\n"
 
+# Checks if user's hostname matches with the options listed
+# and then exits if not
 if [[ "$host" == "poseidon" ]]; then
 	printf "Continuing with desktop initialization...\n\n"
-	stow -t ~ -d ./stow/shared --dotfiles --no-folding -v home
-	sudo stow -t / -d ./stow/shared --dotfiles --no-folding -v root
-	stow -t ~ -d ./stow/desktop --dotfiles --no-folding -v home
-	sudo stow -t / -d ./stow/desktop --dotfiles --no-folding -v root
+	stow_dir="./stow/desktop"
 elif [[ "$host" == "neptune" ]]; then
 	printf "Continuing with laptop initialization...\n\n"
-	stow -t ~ -d ./stow/shared --dotfiles --no-folding -v home
-	sudo stow -t / -d ./stow/shared --dotfiles --no-folding -v root
-	stow -t ~ -d ./stow/laptop --dotfiles --no-folding -v home
-	sudo stow -t / -d ./stow/laptop --dotfiles --no-folding -v root
+	stow_dir="./stow/laptop"
 else
 	printf "ERROR: hostname does not match with any of the preconfigured\n"
 	printf "options. These include: \"poseidon\" (desktop) and \"neptune\" (laptop)\n."
 	printf "Fix this if you wish to continue running this script.\n\n"
 	exit 1
+fi
+
+while :; do
+	printf "What do you wish to do?\n"
+	printf "([S]tow symlinks, [R]estow [S]ymlinks, [U]nstow symlinks, [R]estow Symlinks w/ [A]doption, [E]xit): "
+	read operation
+
+	printf "\n"
+
+	case "$operation" in
+		S)
+			options="--dotfiles --no-folding -v"
+			break
+		;;
+		RS)
+			options="--dotfiles -v --no-folding --restow"
+			break
+		;;
+		U)
+			options="--dotfiles -v --no-folding -D"
+			break
+		;;
+		RA)
+			# EXTRA SHIT GOES HERE
+			while :; do
+
+				printf "=================\n=====WARNING!====\n=================\n\n"
+				printf "This should *ONLY* be run when your working directoryis the "
+				printf "*SAME* as the HEAD of the branch.\n"
+				printf "In other words, make sure, if you've made any changes in "
+				printf "this working directory, that you've\n"
+				printf "committed it and pushed it to remote repos.\n\n"
+
+				printf "Continue or no? (Y/N): "
+				read adoption_warning
+
+				if [[ "$adoption_warning" == "Y" || "$adoption_warning" == "y" ]]; then
+					break
+				elif [[ "$adoption_warning" == "N" || "$adoption_warning" == "n" ]]; then
+					printf "Exiting..."
+					exit 1
+				else
+					printf "ERROR: not a valid answer. Please try again."
+				fi
+
+				printf "\n\n"
+
+			done
+
+			options="--dotfiles -v --no-folding --adopt"
+			break
+		;;
+		E)
+			printf "Exiting...\n\n"
+			exit 1
+		;;
+		*)
+			printf "ERROR: not a valid answer. Please try again."
+		;;
+	esac
+
+	printf "\n\n"
+
+done
+
+stow -t ~ -d ./stow/shared "$options" home
+sudo chown "$SUDO_USER": ./stow/shared/root
+sudo stow -t / -d ./stow/shared "$options" root
+sudo chown root: ./stow/shared/root
+
+stow -t ~ -d "$stow_dir" "$options" home
+sudo chown "$SUDO_USER": "$stow_dir"/root
+sudo stow -t / -d "$stow_dir" "$options" root
+sudo chown root: "$stow_dir"/root
+
+if [[ "$operation" == "RA" ]]; then
+ 	git reset --hard
 fi
 
 printf "Finished!\n\n"
