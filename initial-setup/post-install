@@ -183,8 +183,10 @@ function user_settings_setup()
         konsave --apply main
 
          # Setup dotfiles
-        ./post-install-stow
-        git reset --hard
+        ../install <<-EOF
+	RA
+	Y
+	EOF
 }
 
 # Disables root account but still allows
