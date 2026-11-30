@@ -4,7 +4,7 @@
 host="$(cat /etc/hostname)"
 operation=
 stow_dir=
-options
+options=
 
 printf "\nStarting initialization of symlinks with GNU Stow...\n\n"
 
@@ -26,7 +26,7 @@ fi
 while :; do
 	printf "What do you wish to do?\n"
 	printf "([S]tow symlinks, [R]estow [S]ymlinks, [U]nstow symlinks, [R]estow Symlinks w/ [A]doption, [E]xit): "
-	read operation
+	read -r operation
 
 	printf "\n"
 
@@ -55,7 +55,7 @@ while :; do
 				printf "committed it and pushed it to remote repos.\n\n"
 
 				printf "Continue or no? (Y/N): "
-				read adoption_warning
+				read -r adoption_warning
 
 				if [[ "$adoption_warning" == "Y" || "$adoption_warning" == "y" ]]; then
 					break
@@ -86,15 +86,15 @@ while :; do
 
 done
 
-stow -t ~ -d ./stow/shared "$options" home
-sudo chown "$SUDO_USER": ./stow/shared/root
-sudo stow -t / -d ./stow/shared "$options" root
+stow -t ~ -d ./stow/shared $options home
+sudo chown ${SUDO_USER}: ./stow/shared/root
+sudo stow -t / -d ./stow/shared $options root
 sudo chown root: ./stow/shared/root
 
-stow -t ~ -d "$stow_dir" "$options" home
-sudo chown "$SUDO_USER": "$stow_dir"/root
-sudo stow -t / -d "$stow_dir" "$options" root
-sudo chown root: "$stow_dir"/root
+stow -t ~ -d $stow_dir $options home
+sudo chown ${SUDO_USER}: ${stow_dir}/root
+sudo stow -t / -d $stow_dir $options root
+sudo chown root: ${stow_dir}/root
 
 if [[ "$operation" == "RA" ]]; then
  	git reset --hard
