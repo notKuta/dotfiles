@@ -48,20 +48,23 @@ while :; do
 			while :; do
 
 				printf "=================\n=====WARNING!====\n=================\n\n"
-				printf "This should *ONLY* be run when your working directoryis the "
+				printf "This should *ONLY* be run when your working directory is the "
 				printf "*SAME* as the HEAD of the branch.\n"
 				printf "In other words, make sure, if you've made any changes in "
 				printf "this working directory, that you've\n"
 				printf "committed it and pushed it to remote repos.\n\n"
 
+				printf "If not, then you will lose *ALL* new changes done since your "
+				printf "last commit.\n\n"
+
 				printf "Continue or no? (Y/N): "
-				read -r adoption_warning
+				read -r -n 1 adoption_warning
 
 				if [[ "$adoption_warning" == "Y" || "$adoption_warning" == "y" ]]; then
 					break
 				elif [[ "$adoption_warning" == "N" || "$adoption_warning" == "n" ]]; then
-					printf "Exiting..."
-					exit 1
+					printf "\n\nExiting..."
+					exit 0
 				else
 					printf "ERROR: not a valid answer. Please try again."
 				fi
@@ -75,7 +78,7 @@ while :; do
 		;;
 		E)
 			printf "Exiting...\n\n"
-			exit 1
+			exit 0
 		;;
 		*)
 			printf "ERROR: not a valid answer. Please try again."
