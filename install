@@ -90,14 +90,14 @@ while :; do
 done
 
 stow -t ~ -d ./stow/shared $options home
-sudo chown ${SUDO_USER}: ./stow/shared/root
+sudo chown --recursive ${SUDO_USER}: ./stow/shared/root
 sudo stow -t / -d ./stow/shared $options root
-sudo chown root: ./stow/shared/root
+sudo chown --recursive root: ./stow/shared/root
 
 stow -t ~ -d $stow_dir $options home
-sudo chown ${SUDO_USER}: ${stow_dir}/root
+sudo chown --recursive ${SUDO_USER}: ${stow_dir}/root
 sudo stow -t / -d $stow_dir $options root
-sudo chown root: ${stow_dir}/root
+sudo chown --recursive root: ${stow_dir}/root
 
 if [[ "$operation" == "RA" ]]; then
  	git reset --hard
