@@ -288,6 +288,7 @@ case $(cat /etc/hostname) in
         sudo pacman -S --needed - < ../pkgs/pkglist-neptune.txt
 
 	systemd_units_enable
+	sudo systemctl enable bluetooth --now
 
 	firewall_setup
 
