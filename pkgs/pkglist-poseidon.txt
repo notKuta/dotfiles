@@ -156,5 +156,6 @@ virtualbox-host-dkms
 vulkan-headers
 wget
 xdg-desktop-portal-kde
+xdg-terminal-exec
 xorg-xlsclients
 yasm
