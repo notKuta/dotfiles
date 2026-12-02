@@ -43,6 +43,7 @@ gst-plugins-good
 gst-plugins-ugly
 gwenview
 haruna
+helix
 jellyfin-mpv-shim
 kactivitymanagerd
 kate
@@ -82,10 +83,10 @@ man-pages
 mangohud
 memtest86+
 meson
+micro
 milou
 mingw-w64-gcc
 nano
-neovim
 networkmanager
 noise-suppression-for-voice
 nss-mdns
@@ -152,6 +153,7 @@ tree
 ttf-hack-nerd
 ufw
 union
+vim
 virtualbox
 virtualbox-host-dkms
 vulkan-headers
