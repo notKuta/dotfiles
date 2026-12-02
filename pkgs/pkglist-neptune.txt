@@ -42,6 +42,7 @@ gst-plugins-good
 gst-plugins-ugly
 gwenview
 haruna
+helix
 intel-ucode
 jellyfin-mpv-shim
 kactivitymanagerd
@@ -143,11 +144,13 @@ systemsettings
 tailscale
 tealdeer
 texinfo
+thermald
 thunderbird
 tree
 ttf-hack-nerd
 ufw
 union
+vim
 virtualbox
 virtualbox-host-dkms
 vulkan-headers

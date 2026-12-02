@@ -84,7 +84,8 @@ function firewall_setup ()
         sudo ufw default deny
         sudo ufw allow from 192.168.4.0/24
         sudo ufw allow 5353/udp comment "Avahi; Printer Discovery"
-	sudo ufw limit ssh comment "Limit SSH connections"
+	      sudo ufw deny ssh comment "SSH"
+	      sudo ufw allow KDEConnect
         sudo ufw enable
 }
 
@@ -92,7 +93,7 @@ function firewall_setup ()
 function paru_setup ()
 {
         mkdir -p ~/Projects
-	cd ~/Projects || (printf "\nCannot \`cd\` into \`~/Projects\`.\n\nExiting..." && exit 1 )
+	      cd ~/Projects || (printf "\nCannot \`cd\` into \`~/Projects\`.\n\nExiting..." && exit 1 )
         git clone https://aur.archlinux.org/paru.git
         cd paru || (printf "\nCannot \`cd\` into \`~/Projects/paru\`.\n\nExiting..." && exit 1 )
         less PKGBUILD
@@ -118,7 +119,7 @@ function btrfs_setup ()
         sudo mount -o compress=zstd,subvol=/@snapshots --mkdir /dev/mapper/root /.snapshots
 	
 	# Create BTRFS swapfile for zswap use (zswap is automatically enabled in Arch kernels)
-	sudo btrfs filesystem mkswapfile --size "$(free -m | grep "Mem:" | awk '{print $2}')"m --uuid clear /.swap/swapfile
+        sudo btrfs filesystem mkswapfile --size "$(free -m | grep "Mem:" | awk '{print $2}')"m --uuid clear /.swap/swapfile
         echo "/.swap/swapfile none swap defaults 0 0" | sudo tee -a /etc/fstab > /dev/null
 
 }
@@ -130,7 +131,7 @@ function aur_package_setup ()
         arch-update --check --enable
         limine-install
         limine-update
-	limine_fail=$?
+        limine_fail=$?
         limine-snapper-sync
 }
 
@@ -167,12 +168,12 @@ function tpm_encryption_setup ()
         printf "Enter the keyslot number ie '1', '2' etc. OR 'empty' if you\n"
         printf "do not want to wipe a keyslot: "
         read -r keyslotAnswer
-	is_empty_string keyslot "$keyslotAnswer"
+        is_empty_string keyslot "$keyslotAnswer"
 
         sudo systemd-cryptenroll "$part_root" --wipe-slot="$keyslotAnswer" --tpm2-device=auto --tpm2-pcrs=4+12+15:sha256=0000000000000000000000000000000000000000000000000000000000000000
 
 	# Allows fstrim service/timer to ACTUALLY work on LUKS2-based devices
-	sudo cryptsetup --allow-discards --persistent refresh root
+        sudo cryptsetup --allow-discards --persistent refresh root
 
 }
 
@@ -213,7 +214,7 @@ case $(cat /etc/hostname) in
 	# lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
 	# Other dependencies exist throughout the insall, but these are not as
 	# consequential to ur system state as these are; ie just click <Enter> through it
-        sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-nvidia-utils
+  sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-nvidia-utils
 	# Install packages from list
         sudo pacman -S --needed - < ../pkgs/pkglist-poseidon.txt
 
@@ -289,6 +290,7 @@ case $(cat /etc/hostname) in
 
 	systemd_units_enable
 	sudo systemctl enable bluetooth --now
+	sudo systemctl enable thermald --now
 
 	firewall_setup
 
