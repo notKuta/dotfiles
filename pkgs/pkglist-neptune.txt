@@ -6,6 +6,7 @@ base
 base-devel
 bat
 bind
+bitwarden
 bluedevil
 bluez-deprecated-tools
 breeze
@@ -65,6 +66,7 @@ ksshaskpass
 ksystemstats
 kup
 kwallet-pam
+kwalletmanager
 kwayland
 kwin
 kwrited
@@ -85,7 +87,6 @@ meson
 milou
 mingw-w64-gcc
 nano
-neovim
 networkmanager
 noise-suppression-for-voice
 nss-mdns
@@ -140,6 +141,7 @@ stow
 sudo
 swh-plugins
 system-config-printer
+systemd-resolvconf
 systemsettings
 tailscale
 tealdeer
@@ -155,6 +157,8 @@ virtualbox
 virtualbox-host-dkms
 vulkan-headers
 wget
+wireguard-tools
 xdg-desktop-portal-kde
+xdg-terminal-exec
 xorg-xlsclients
 yasm
