@@ -65,6 +65,7 @@ ksshaskpass
 ksystemstats
 kup
 kwallet-pam
+kwalletmanager
 kwayland
 kwin
 kwrited
@@ -145,6 +146,7 @@ stow
 sudo
 swh-plugins
 system-config-printer
+systemd-resolvconf
 systemsettings
 tealdeer
 texinfo
@@ -158,6 +160,7 @@ virtualbox
 virtualbox-host-dkms
 vulkan-headers
 wget
+wireguard-tools
 xdg-desktop-portal-kde
 xdg-terminal-exec
 xorg-xlsclients
