@@ -82,9 +82,8 @@ function systemd_units_enable ()
 function firewall_setup ()
 {       
         sudo ufw default deny
-        sudo ufw allow from 192.168.4.0/24
         sudo ufw allow 5353/udp comment "Avahi; Printer Discovery"
-	      sudo ufw deny ssh comment "SSH"
+        sudo ufw limit from 192.168.4.0/24 to any app SSH
 	      sudo ufw allow KDEConnect
         sudo ufw enable
 }
@@ -208,33 +207,34 @@ case $(cat /etc/hostname) in
 	
 	prepare_steam
 
-        # Refresh repos so we may install packages
-        sudo pacman -Syu
+  # Refresh repos so we may install packages
+  sudo pacman -Syu
 	# Install dependencies eplicitly which, if not specified, would
 	# lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
 	# Other dependencies exist throughout the insall, but these are not as
 	# consequential to ur system state as these are; ie just click <Enter> through it
   sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-nvidia-utils
 	# Install packages from list
-        sudo pacman -S --needed - < ../pkgs/pkglist-poseidon.txt
+  sudo pacman -S --needed - < ../pkgs/pkglist-poseidon.txt
+  sudo pacman -S --needed --asdeps - < ../pkgs/optdeppkglist-poseidon.txt
 
 	systemd_units_enable 
 
 	# Hides GUI elements related to these targets ie hibernate since preloading Nvidia modules
 	# in the initrd causes video memory preservation to break hence hibernation is worthless
-        sudo systemctl mask hibernate.target hybrid-sleep.target suspend-then-hibernate.target --now
+  sudo systemctl mask hibernate.target hybrid-sleep.target suspend-then-hibernate.target --now
 
 	firewall_setup
 
 	paru_setup
 
-	# Install AUR packages with newly installed Paru
-        # Extra commands needed as `paru-debug` will show up in the list
-        # which is not on the AUR which results in an error
-        paru -Ta - < ../pkgs/foreignpkglist-poseidon.txt > ../pkgs/tmp.txt
-        paru -S --needed - < ../pkgs/tmp.txt
+  # Install AUR packages with newly installed Paru
+  # Extra commands needed as `paru-debug` will show up in the list
+  # which is not on the AUR which results in an error
+  paru -Ta - < ../pkgs/foreignpkglist-poseidon.txt > ../pkgs/tmp.txt
+  paru -S --needed - < ../pkgs/tmp.txt
 	# Clean up temp file
-        rm ../pkgs/tmp.txt
+  rm ../pkgs/tmp.txt
 
 	# Includes snapper config setup & swapfile
 	btrfs_setup
@@ -242,32 +242,32 @@ case $(cat /etc/hostname) in
 	aur_package_setup
 
 	# Removes obsolete EFI/boot entries *AFTER* `limine-mkinitcpio-hook` generates
-        # its own, more organized entries
-        # Preserves the boot partition if the AUR Limine tools ie `limine-mkinitcpio-hook`
-        # and `limine-snapper=sync` can not be installed or fail
-        if [ "$limine_fail" -eq 0 ]; then
-                sudo rm -r /boot/EFI/arch-limine
-        fi
+  # its own, more organized entries
+  # Preserves the boot partition if the AUR Limine tools ie `limine-mkinitcpio-hook`
+  # and `limine-snapper=sync` can not be installed or fail
+  if [ "$limine_fail" -eq 0 ]; then
+        sudo rm -r /boot/EFI/arch-limine
+  fi
 
 	# Sets up plymouth & OverlayFS w. `limine-snapper-sync`
-	hooks_setup
+  hooks_setup
 
-        # Adds old kernel parameters to new ones and to be read from `/etc/kernel/cmdline`
-        # Which is a more universal placement for kernel parameters and where `limine-mkinitcpio-hook`
+  # Adds old kernel parameters to new ones and to be read from `/etc/kernel/cmdline`
+  # Which is a more universal placement for kernel parameters and where `limine-mkinitcpio-hook`
 	# will read them from
 	#
-        # `resume` & `resume_offset` are added for hibernation support and are needed as
-        # we are using a swapfile as our swap space
+  # `resume` & `resume_offset` are added for hibernation support and are needed as
+  # we are using a swapfile as our swap space
 	old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
-        new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30"
+  new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30"
 
-        echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
+  echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
 
-        # Automatically enable preloading of NVIDIA modules in order to see the plymouth
-        # screen actually show up; NOTE: this breaks hibernation; also preloads the k10temp
-        # module which is used for reading wattage / temperature of AMD CPUs thru MangoHud
-        new_modules="MODULES=( nvidia nvidia_modeset nvidia_uvm nvidia_drm k10temp )"
-        sudo sed --in-place=.bak "s/^MODULES=.*/$new_modules/" /etc/mkinitcpio.conf
+  # Automatically enable preloading of NVIDIA modules in order to see the plymouth
+  # screen actually show up; NOTE: this breaks hibernation; also preloads the k10temp
+  # module which is used for reading wattage / temperature of AMD CPUs thru MangoHud
+  new_modules="MODULES=( nvidia nvidia_modeset nvidia_uvm nvidia_drm k10temp )"
+  sudo sed --in-place=.bak "s/^MODULES=.*/$new_modules/" /etc/mkinitcpio.conf
 
 	tpm_encryption_setup
 
@@ -278,15 +278,17 @@ case $(cat /etc/hostname) in
 
 	prepare_steam
 
-        # Refresh repos so we may install packages
-        sudo pacman -Syu
+  # Refresh repos so we may install packages
+  sudo pacman -Syu
 	# Install dependencies eplicitly which, if not specified, would
 	# lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
 	# Other dependencies exist throughout the insall, but these are not as
 	# consequential to ur system state as these are; ie just click <Enter> through it
-        sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-vulkan-intel
+  sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-vulkan-intel
 	# Install packages from list
-        sudo pacman -S --needed - < ../pkgs/pkglist-neptune.txt
+  sudo pacman -S --needed - < ../pkgs/pkglist-neptune.txt
+
+  sudo pacman -S --needed --asdeps - < ../pkgs/optdeppkglist-neptune.txt
 
 	systemd_units_enable
 	sudo systemctl enable bluetooth --now
@@ -297,12 +299,12 @@ case $(cat /etc/hostname) in
 	paru_setup
 
 	# Install AUR packages with newly installed Paru
-        # Extra commands needed as `paru-debug` will show up in the list
-        # which is not on the AUR which results in an error
-        paru -Ta - < ../pkgs/foreignpkglist-neptune.txt > ../pkgs/tmp.txt
-        paru -S --needed - < ../pkgs/tmp.txt
+  # Extra commands needed as `paru-debug` will show up in the list
+  # which is not on the AUR which results in an error
+  paru -Ta - < ../pkgs/foreignpkglist-neptune.txt > ../pkgs/tmp.txt
+  paru -S --needed - < ../pkgs/tmp.txt
 	# Clean up temp file
-        rm ../pkgs/tmp.txt
+  rm ../pkgs/tmp.txt
 
 	# Includes snapper config setup & swapfile
 	btrfs_setup
@@ -310,26 +312,26 @@ case $(cat /etc/hostname) in
 	aur_package_setup
 
 	# Removes obsolete EFI/boot entries *AFTER* `limine-mkinitcpio-hook` generates
-        # its own, more organized entries
-        # Preserves the boot partition if the AUR Limine tools ie `limine-mkinitcpio-hook`
-        # and `limine-snapper=sync` can not be installed or fail
-        if [ "$limine_fail" -eq 0 ]; then
-                sudo rm -r /boot/EFI/arch-limine
-        fi
+  # its own, more organized entries
+  # Preserves the boot partition if the AUR Limine tools ie `limine-mkinitcpio-hook`
+  # and `limine-snapper=sync` can not be installed or fail
+  if [ "$limine_fail" -eq 0 ]; then
+          sudo rm -r /boot/EFI/arch-limine
+  fi
 
 	# Sets up plymouth & OverlayFS w. `limine-snapper-sync`
 	hooks_setup
 
-        # Adds old kernel parameters to new ones and to be read from `/etc/kernel/cmdline`
-        # Which is a more universal placement for kernel parameters and where `limine-mkinitcpio-hook`
+  # Adds old kernel parameters to new ones and to be read from `/etc/kernel/cmdline`
+  # Which is a more universal placement for kernel parameters and where `limine-mkinitcpio-hook`
 	# will read them from
 	#
-        # `resume` & `resume_offset` are added for hibernation support and are needed as
-        # we are using a swapfile as our swap space
+  # `resume` & `resume_offset` are added for hibernation support and are needed as
+  # we are using a swapfile as our swap space
 	old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
-        new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30 resume=/dev/mapper/root resume_offset=$(sudo btrfs inspect-internal map-swapfile -r /.swap/swapfile )"
+  new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30 resume=/dev/mapper/root resume_offset=$(sudo btrfs inspect-internal map-swapfile -r /.swap/swapfile )"
 
-        echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
+  echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
 
 	tpm_encryption_setup
 
@@ -337,11 +339,11 @@ case $(cat /etc/hostname) in
 
         ;;
     *)
-        printf "\nERROR: hostname does not match with any of the preconfigured\n"
-        printf "options. These include: \"poseidon\" (desktop) and \"neptune\" (laptop)\n."
-        printf "Fix this if you wish to continue running this script.\n\n"
+  printf "\nERROR: hostname does not match with any of the preconfigured\n"
+  printf "options. These include: \"poseidon\" (desktop) and \"neptune\" (laptop)\n."
+  printf "Fix this if you wish to continue running this script.\n\n"
 	printf "Exiting...\n\n"
-        exit 1
+  exit 1
         ;;
 esac
 

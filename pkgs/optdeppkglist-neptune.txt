@@ -1,0 +1,6 @@
+bash-language-server
+marksman
+pyalpm
+shellcheck
+shfmt
+wl-clipboard
