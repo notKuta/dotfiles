@@ -65,6 +65,7 @@ ksshaskpass
 ksystemstats
 kup
 kwallet-pam
+kwalletmanager
 kwayland
 kwin
 kwrited
@@ -81,12 +82,10 @@ linux-lts-headers
 man-db
 man-pages
 mangohud
-memtest86+
 meson
 micro
 milou
 mingw-w64-gcc
-nano
 networkmanager
 noise-suppression-for-voice
 nss-mdns
@@ -136,7 +135,6 @@ rsync
 samba
 schedtool
 sddm-kcm
-shellcheck
 snap-pac
 snapper
 spectacle
@@ -145,6 +143,7 @@ stow
 sudo
 swh-plugins
 system-config-printer
+systemd-resolvconf
 systemsettings
 tealdeer
 texinfo
@@ -153,11 +152,11 @@ tree
 ttf-hack-nerd
 ufw
 union
-vim
 virtualbox
 virtualbox-host-dkms
 vulkan-headers
 wget
+wireguard-tools
 xdg-desktop-portal-kde
 xdg-terminal-exec
 xorg-xlsclients

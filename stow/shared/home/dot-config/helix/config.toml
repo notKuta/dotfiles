@@ -1,1 +1,4 @@
-  theme = "oxocarbon"
+theme = "oxocarbon"
+
+[editor]
+line-number = "relative"
