@@ -82,6 +82,7 @@ linux-lts-headers
 man-db
 man-pages
 mangohud
+memtest86+-efi
 meson
 micro
 milou

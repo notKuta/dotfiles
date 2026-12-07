@@ -287,7 +287,6 @@ case $(cat /etc/hostname) in
   sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-vulkan-intel
 	# Install packages from list
   sudo pacman -S --needed - < ../pkgs/pkglist-neptune.txt
-
   sudo pacman -S --needed --asdeps - < ../pkgs/optdeppkglist-neptune.txt
 
 	systemd_units_enable
