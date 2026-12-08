@@ -328,7 +328,7 @@ case $(cat /etc/hostname) in
   # `resume` & `resume_offset` are added for hibernation support and are needed as
   # we are using a swapfile as our swap space
 	old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
-  new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30 resume=/dev/mapper/root resume_offset=$(sudo btrfs inspect-internal map-swapfile -r /.swap/swapfile )"
+  new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30 resume=/dev/mapper/root resume_offset=$(sudo btrfs inspect-internal map-swapfile -r /.swap/swapfile ) rcutree.enable_rcu_lazy=1"
 
   echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
 
