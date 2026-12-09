@@ -1,0 +1,7 @@
+#!/bin/sh
+
+window=$(kdotool getactivewindow)
+window_name=$(kdotool getwindowname "$window" || kdotool getwindowclassname "$window" || echo "Game")
+window_name="$(echo "$window_name" | tr '/\\' '_')"
+
+echo $window_name | tee /home/kuta/window.txt

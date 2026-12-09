@@ -1,5 +1,6 @@
 arch-update
 faugus-launcher
+kdotool
 konsave
 limine-mkinitcpio-hook
 limine-snapper-sync

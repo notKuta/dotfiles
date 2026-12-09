@@ -39,6 +39,7 @@ fontforge
 gamemode
 git
 glib2-devel
+gpu-screen-recorder-ui
 gst-plugins-good
 gst-plugins-ugly
 gwenview
@@ -160,5 +161,6 @@ wget
 wireguard-tools
 xdg-desktop-portal-kde
 xdg-terminal-exec
+xdotool
 xorg-xlsclients
 yasm

@@ -1,0 +1,11 @@
+#!/bin/sh
+
+pidof -q gpu-screen-recorder && exit 0
+
+window=$(kdotool getactivewindow)
+window_name=$(kdotool getwindowname "$window" || kdotool getwindowclassname "$window" || echo "Game")
+window_name="$(echo "$window_name" | tr '/\\' '_')"
+
+gpu-screen-recorder -w "HDMI-A-1|3840x2160" -f 60 -cursor yes -a default_output -a default_input \
+                      -k hevc -q 50000 -bm cbr -cr limited -pixfmt yuv420 -encoder gpu \
+                      -fallback-cpu-encoding no -r 60 -replay-storage ram -o "$HOME/Videos/$window_name/$(date +"$window_name - %Y-%m-%d %H-%M-%S.mkv")"
