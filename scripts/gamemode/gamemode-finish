@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Only support for powerprofilesdaemon
+
+# Checks if powerprofilesctl exists
+if ! command -v powerprofilesctl &>/dev/null; then
+    echo "Error: powerprofilesctl was not found" >&2
+    exit 1
+fi
+
+# Don't fail if the CPU driver doesn't support performance power profile
+if ! powerprofilesctl list | grep -q 'performance:'; then
+    exec "$@"
+fi
+
+# Reads previous profile
+profile=$(cat prev-profile)
+# Sets previous profile
+powerprofilesctl set "$profile"
