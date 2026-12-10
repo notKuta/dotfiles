@@ -1,0 +1,5 @@
+#!/bin/bash
+
+killall -SIGINT gpu-screen-recorder && sleep 0.5 && notify-send -u low "Replay stopped" --app-name "GPU Screen Recorder"
+# sleep 0.5
+# notify-send -u low "Replay stopped" --app-name "GPU Screen Recorder"

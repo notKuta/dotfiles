@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Present in original script but dunno what for
+# pidof -q gpu-screen-recorder && exit 0
+
+sleep 10
+
+./getAppName
+
+appName=$(cat /home/$USER/dotfiles/scripts/gpu-screen-recorder/appName.txt)
+
+notify-send -u low "Replay started" --app-name "GPU Screen Recorder"
+
+# notify-send -u low "Replay started" --app-name "GPU Screen Recorder"
+
+gpu-screen-recorder -w "HDMI-A-1" -c mkv -f 60 -cursor yes -a default_output -a default_input \
+                      -k hevc -q 50000 -bm cbr -cr limited -pixfmt yuv420 -encoder gpu \
+                      -fallback-cpu-encoding no -r 60 -replay-storage ram -sc ./script \
+                      -o "$HOME/Videos/$appName"
+

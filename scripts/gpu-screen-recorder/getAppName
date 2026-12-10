@@ -1,0 +1,17 @@
+#!/bin/bash
+
+sleep 10
+
+# Extracts steam game name
+appId=$(pgrep --list-full steam | grep --max-count 1 -o AppId=[0-9]* | awk -F '=' '{print $2}')
+
+# Checks if game got a appId from steam, if not, defaults to window name
+if [[ -z $appId ]]; then
+  window=$(kdotool getactivewindow)
+  windowName=$(kdotool getwindowname "$window" || kdotool getwindowclassname "$window" || echo "Game")
+  appName="$(echo "$windowName" | tr '/\\' '-')"
+else
+  appName=$(awk -F '\t\t' '/name/ {print $2}' ~/.steam/steam/steamapps/appmanifest_"$appId".acf | sed 's/"//g' )
+fi
+
+echo $appName > /home/$USER/dotfiles/scripts/gpu-screen-recorder/appName.txt

@@ -14,6 +14,6 @@ if ! powerprofilesctl list | grep -q 'performance:'; then
 fi
 
 # Reads previous profile
-profile=$(cat prev-profile)
+profile=$(cat ~/dotfiles/scripts/gamemode/prev-profile.txt)
 # Sets previous profile
 powerprofilesctl set "$profile"

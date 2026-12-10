@@ -14,6 +14,6 @@ if ! powerprofilesctl list | grep -q 'performance:'; then
 fi
 
 # Write current profile to file to reference later
-powerprofilesctl get | tee ./prev-profile 
+powerprofilesctl get | tee ~/dotfiles/scripts/gamemode/prev-profile.txt
 # Set profile to performance thru power-profiles-daemon
 powerprofilesctl set performance
