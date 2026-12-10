@@ -6,3 +6,4 @@ powerProfile=$(cat /tmp/powerprofile.txt)
 
 # Resets the profile
 powerprofilesctl set "$powerProfile"
+rm /tmp/powerprofile.txt
