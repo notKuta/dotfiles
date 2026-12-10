@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-
-powerprofilesctl get | tee /tmp/powerprofile.txt
-powerprofilesctl set performance
