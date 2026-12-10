@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Helper script to enable other programs
+
+gsr-replay-start
+game-performance-start
+"$@"
+gsr-replay-stop
+game-performance-stop

@@ -37,7 +37,6 @@ firefoxpwa
 fish
 flatpak-kcm
 fontforge
-gamemode
 git
 glib2-devel
 gpu-screen-recorder
