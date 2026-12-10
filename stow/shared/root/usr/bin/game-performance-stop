@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Helper script to enable the performance gov with proton or others
+
+# Read previous powerprofile gotten by `game-performance-start`
+powerProfile=$(cat /tmp/powerprofile.txt)
+
+# Resets the profile
+powerprofilesctl set "$powerProfile"
