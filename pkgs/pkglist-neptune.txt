@@ -1,5 +1,6 @@
 adobe-source-han-sans-otc-fonts
 adobe-source-han-serif-otc-fonts
+ananicy-cpp
 ark
 aurorae
 base
@@ -36,7 +37,6 @@ flatpak-kcm
 fontforge
 fprintd
 fwupd
-gamemode
 git
 glib2-devel
 gst-plugins-good
