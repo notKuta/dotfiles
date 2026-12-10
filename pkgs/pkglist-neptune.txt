@@ -39,6 +39,7 @@ fprintd
 fwupd
 git
 glib2-devel
+gpu-screen-recorder
 gst-plugins-good
 gst-plugins-ugly
 gwenview
