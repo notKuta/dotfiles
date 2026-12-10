@@ -40,7 +40,7 @@ fontforge
 gamemode
 git
 glib2-devel
-gpu-screen-recorder-ui
+gpu-screen-recorder
 gst-plugins-good
 gst-plugins-ugly
 gwenview
