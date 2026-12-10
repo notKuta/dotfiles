@@ -41,20 +41,20 @@
 
 function is_empty_string ()
 {
-	if [[ -z $2 ]]; then
-		echo "ERROR: $1 cannot be empty"
-		echo "Exiting..."
-		exit 1
-	fi
+  if [[ -z $2 ]]; then
+    echo "ERROR: $1 cannot be empty"
+    echo "Exiting..."
+    exit 1
+  fi
 }
 
 # Allows to install steam by enabling multilib repo
 # We can't stow before this as introduces errors.
 function prepare_steam ()
 {
-        STEAMFIX="[multilib]"
-        STEAMFIXOTHER="Include = /etc/pacman.d/mirrorlist"
-        sudo sed --in-place=.bak "s%^#\[multilib\]%${STEAMFIX}\\n${STEAMFIXOTHER}%" /etc/pacman.conf
+  STEAMFIX="[multilib]"
+  STEAMFIXOTHER="Include = /etc/pacman.d/mirrorlist"
+  sudo sed --in-place=.bak "s%^#\[multilib\]%${STEAMFIX}\\n${STEAMFIXOTHER}%" /etc/pacman.conf
 }
 
 # Systemd Units
@@ -62,64 +62,76 @@ function prepare_steam ()
 # That is ends with `.service`
 function systemd_units_enable ()
 {
-        sudo systemctl enable plasmalogin
-        sudo systemctl enable cups --now
-        sudo systemctl enable avahi-daemon --now
-        sudo systemctl enable ufw --now
-        sudo systemctl enable reflector.timer --now
-        sudo systemctl enable fstrim.timer --now
-        sudo systemctl enable btrfs-scrub@-.timer --now
-        sudo systemctl enable snapper-cleanup.timer --now
+  sudo systemctl enable plasmalogin
+  sudo systemctl enable cups --now
+  sudo systemctl enable avahi-daemon --now
+  sudo systemctl enable ufw --now
+  sudo systemctl enable reflector.timer --now
+  sudo systemctl enable fstrim.timer --now
+  sudo systemctl enable btrfs-scrub@-.timer --now
+  sudo systemctl enable snapper-cleanup.timer --now
+  sudo systemctl enable ananicy-cpp --now
 
-        # SystemD Resolved DNS
-	# NOTE: Changing DNS before we make more queries could
-	# be considered unstable and may be due to change if problems arise
-        sudo systemctl enable systemd-resolved --now
-        sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+  # SystemD Resolved DNS
+  # NOTE: Changing DNS before we make more queries could
+  # be considered unstable and may be due to change if problems arise
+  sudo systemctl enable systemd-resolved --now
+  sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 }
 
 # Firewall / Printer Set-up
 function firewall_setup ()
 {       
-        sudo ufw default deny
-        sudo ufw allow 5353/udp comment "Avahi; Printer Discovery"
-        sudo ufw limit from 192.168.4.0/24 to any app SSH
-	      sudo ufw allow KDEConnect
-        sudo ufw enable
+  sudo ufw default deny
+  sudo ufw allow 5353/udp comment "Avahi; Printer Discovery"
+  sudo ufw limit from 192.168.4.0/24 to any app SSH
+  sudo ufw allow KDEConnect
+  sudo ufw enable
 }
 
 # Build Paru from the AUR
 function paru_setup ()
 {
-        mkdir -p ~/Projects
-	      cd ~/Projects || (printf "\nCannot \`cd\` into \`~/Projects\`.\n\nExiting..." && exit 1 )
-        git clone https://aur.archlinux.org/paru.git
-        cd paru || (printf "\nCannot \`cd\` into \`~/Projects/paru\`.\n\nExiting..." && exit 1 )
-        less PKGBUILD
-        read -rp "Press Enter to continue..." </dev/tty
-        clear
-        makepkg -sirc
+  mkdir -p ~/Projects
+  cd ~/Projects || (printf "\nCannot \`cd\` into \`~/Projects\`.\n\nExiting..." && exit 1 )
+  git clone https://aur.archlinux.org/paru.git
+  cd paru || (printf "\nCannot \`cd\` into \`~/Projects/paru\`.\n\nExiting..." && exit 1 )
+  less PKGBUILD
+  read -rp "Press Enter to continue..." </dev/tty
+  clear
+  makepkg -sirc
 
-        cd ~/dotfiles/initial-setup || (printf "\nCannot \`cd\` into \`~/dotfiles/initial_setup\`.\n\nExiting..." && exit 1 )
+  cd ~/dotfiles/initial-setup || (printf "\nCannot \`cd\` into \`~/dotfiles/initial_setup\`.\n\nExiting..." && exit 1 )
+}
+
+function ananicy-cpp_rules ()
+{
+   cd ~/Projects || (printf "\nCannot \`cd\` into \`~/Projects\`.\n\nExiting..." && exit 1 )
+   git clone https://github.com/CachyOS/ananicy-rules.git
+   cd ananicy-rules || (printf "\nCannot \`cd\` into \`~/Project/ananicy-rules\`.\n\nExiting..." && exit 1 )
+   sudo make install
+
+   cd ~/dotfiles/initial-setup || (printf "\nCannot \`cd\` into \`~/dotfiles/initial_setup\`.\n\nExiting..." && exit 1 )
+
 }
 
 function btrfs_setup () 
 {
-	# Needed to create new Snapper configuration as the @snapshots subvolume is already
-	# mounted; in the initial script could not mount the snapshots subvolume 'til after this
-	# step but need more time
-	# Currently, Snapper config is stored in `/etc/snapper/config/*` and its global counterpart
-	# is in `/etc/conf.d/snapper` where both are currently under version control w/ stow under
-	# ~/dotfiles
+  # Needed to create new Snapper configuration as the @snapshots subvolume is already
+  # mounted; in the initial script could not mount the snapshots subvolume 'til after this
+  # step but need more time
+  # Currently, Snapper config is stored in `/etc/snapper/config/*` and its global counterpart
+  # is in `/etc/conf.d/snapper` where both are currently under version control w/ stow under
+  # ~/dotfiles
 
-        sudo umount -R /.snapshots && sudo rm -r /.snapshots
-        sudo snapper -c root create-config /
-        sudo btrfs subvolume delete -R /.snapshots
-        sudo mount -o compress=zstd,subvol=/@snapshots --mkdir /dev/mapper/root /.snapshots
-	
-	# Create BTRFS swapfile for zswap use (zswap is automatically enabled in Arch kernels)
-        sudo btrfs filesystem mkswapfile --size "$(free -m | grep "Mem:" | awk '{print $2}')"m --uuid clear /.swap/swapfile
-        echo "/.swap/swapfile none swap defaults 0 0" | sudo tee -a /etc/fstab > /dev/null
+  sudo umount -R /.snapshots && sudo rm -r /.snapshots
+  sudo snapper -c root create-config /
+  sudo btrfs subvolume delete -R /.snapshots
+  sudo mount -o compress=zstd,subvol=/@snapshots --mkdir /dev/mapper/root /.snapshots
+
+  # Create BTRFS swapfile for zswap use (zswap is automatically enabled in Arch kernels)
+  sudo btrfs filesystem mkswapfile --size "$(free -m | grep "Mem:" | awk '{print $2}')"m --uuid clear /.swap/swapfile
+  echo "/.swap/swapfile none swap defaults 0 0" | sudo tee -a /etc/fstab > /dev/null
 
 }
 
@@ -136,54 +148,56 @@ function aur_package_setup ()
 
 function hooks_setup ()
 {
-        # Adds support OverlayFS in order for snapshots to act as a Live CD environment to
-        # try out different packages or other things without affecting the current environment
-        # as all changes exist within RAM
-	#
-	# Also adds support to plymouth
-        new_hook="HOOKS=(base systemd autodetect microcode modconf plymouth kms keyboard sd-vconsole block sd-encrypt filesystems sd-btrfs-overlayfs fsck)"
-        sudo sed --in-place=.bak "s/^HOOKS=.*/$new_hook/" /etc/mkinitcpio.conf
+  # Adds support OverlayFS in order for snapshots to act as a Live CD environment to
+  # try out different packages or other things without affecting the current environment
+  # as all changes exist within RAM
+  #
+  # Also adds support to plymouth
+  new_hook="HOOKS=(base systemd autodetect microcode modconf plymouth kms keyboard sd-vconsole block sd-encrypt filesystems sd-btrfs-overlayfs fsck)"
+  sudo sed --in-place=.bak "s/^HOOKS=.*/$new_hook/" /etc/mkinitcpio.conf
 }
 
 function tpm_encryption_setup ()
 {
-        clear
+  clear
 
-        printf "Generating recovery key for LUKS volume...\n\n"
-        sudo systemd-cryptenroll "$part_root" --recovery-key 2>&1 | sudo tee /home/"$SUDO_USER"/luks_recovery_key.txt
+  printf "Generating recovery key for LUKS volume...\n\n"
+  sudo systemd-cryptenroll "$part_root" --recovery-key 2>&1 | sudo tee /home/"$SUDO_USER"/luks_recovery_key.txt
 
-        printf "Make sure to store your recovery key in a secure location.\n"
-        printf "This is what you will use if your TPM device cannot authenticate\n"
-        printf "properly e.g. if one of the PCR policies gets triggered. If\n"
-        printf "you do not store these, then you will be locked out of your computer.\n\n"
+  printf "Make sure to store your recovery key in a secure location.\n"
+  printf "This is what you will use if your TPM device cannot authenticate\n"
+  printf "properly e.g. if one of the PCR policies gets triggered. If\n"
+  printf "you do not store these, then you will be locked out of your computer.\n\n"
 
-        read -rp "Press Enter to continue IF everything looks good..." </dev/tty
+  read -rp "Press Enter to continue IF everything looks good..." </dev/tty
 
-        clear
+  clear
 
-        sudo systemd-cryptenroll "$part_root"
+  sudo systemd-cryptenroll "$part_root"
 
-        printf "Which keyslots would you like to wipe before enrolling TPM?\n"
-        printf "Enter the keyslot number ie '1', '2' etc. OR 'empty' if you\n"
-        printf "do not want to wipe a keyslot: "
-        read -r keyslotAnswer
-        is_empty_string keyslot "$keyslotAnswer"
+  printf "Which keyslots would you like to wipe before enrolling TPM?\n"
+  printf "Enter the keyslot number ie '1', '2' etc. OR 'empty' if you\n"
+  printf "do not want to wipe a keyslot: "
+  read -r keyslotAnswer
+  is_empty_string keyslot "$keyslotAnswer"
 
-        sudo systemd-cryptenroll "$part_root" --wipe-slot="$keyslotAnswer" --tpm2-device=auto --tpm2-pcrs=4+12+15:sha256=0000000000000000000000000000000000000000000000000000000000000000
+  sudo systemd-cryptenroll "$part_root" --wipe-slot="$keyslotAnswer" --tpm2-device=auto --tpm2-pcrs=4+12+15:sha256=0000000000000000000000000000000000000000000000000000000000000000
 
-	# Allows fstrim service/timer to ACTUALLY work on LUKS2-based devices
-        sudo cryptsetup --allow-discards --persistent refresh root
+  # Allows fstrim service/timer to ACTUALLY work on LUKS2-based devices
+  sudo cryptsetup --allow-discards --persistent refresh root
 
 }
 
 function user_settings_setup()
 {
-        # Konsave to apply Plasma settings
-        konsave --import-profile ~/.config/main.knsv
-        konsave --apply main
+  # Konsave to apply Plasma settings
+  konsave --import-profile ~/.config/main.knsv
+  konsave --apply main
 
-         # Setup dotfiles
-        ../install <<-EOF
+  # Setup dotfiles
+  # Tab characters must be used here so that
+  # they are culled; this is bc of `<<-`
+  ../install <<-EOF
 	RA
 	Y
 	EOF
@@ -203,65 +217,68 @@ exec 1> >(tee "stdout.log")
 exec 2> >(tee "stderr.log")
 
 case $(cat /etc/hostname) in
-    "poseidon")
-	
-	prepare_steam
+  "poseidon")
+
+  prepare_steam
 
   # Refresh repos so we may install packages
   sudo pacman -Syu
-	# Install dependencies eplicitly which, if not specified, would
-	# lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
-	# Other dependencies exist throughout the insall, but these are not as
-	# consequential to ur system state as these are; ie just click <Enter> through it
+  # Install dependencies eplicitly which, if not specified, would
+  # lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
+  # Other dependencies exist throughout the insall, but these are not as
+  # consequential to ur system state as these are; ie just click <Enter> through it
   sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-nvidia-utils
-	# Install packages from list
+  # Install packages from list
   sudo pacman -S --needed - < ../pkgs/pkglist-poseidon.txt
   sudo pacman -S --needed --asdeps - < ../pkgs/optdeppkglist-poseidon.txt
 
-	systemd_units_enable 
+  systemd_units_enable
 
-	# Hides GUI elements related to these targets ie hibernate since preloading Nvidia modules
-	# in the initrd causes video memory preservation to break hence hibernation is worthless
+  # Hides GUI elements related to these targets ie hibernate since preloading Nvidia modules
+  # in the initrd causes video memory preservation to break hence hibernation is worthless
   sudo systemctl mask hibernate.target hybrid-sleep.target suspend-then-hibernate.target --now
 
-	firewall_setup
+  firewall_setup
 
-	paru_setup
+  paru_setup
 
   # Install AUR packages with newly installed Paru
   # Extra commands needed as `paru-debug` will show up in the list
   # which is not on the AUR which results in an error
   paru -Ta - < ../pkgs/foreignpkglist-poseidon.txt > ../pkgs/tmp.txt
   paru -S --needed - < ../pkgs/tmp.txt
-	# Clean up temp file
+  # Clean up temp file
   rm ../pkgs/tmp.txt
 
-	# Includes snapper config setup & swapfile
-	btrfs_setup
+  # Sets up Ananicy-cpp with rules from CachyOS' repo
+  ananicy-cpp_rules
 
-	aur_package_setup
+  # Includes snapper config setup & swapfile
+  btrfs_setup
 
-	# Removes obsolete EFI/boot entries *AFTER* `limine-mkinitcpio-hook` generates
+  aur_package_setup
+
+  # Removes obsolete EFI/boot entries *AFTER* `limine-mkinitcpio-hook` generates
   # its own, more organized entries
   # Preserves the boot partition if the AUR Limine tools ie `limine-mkinitcpio-hook`
   # and `limine-snapper=sync` can not be installed or fail
   if [ "$limine_fail" -eq 0 ]; then
-        sudo rm -r /boot/EFI/arch-limine
+  sudo rm -r /boot/EFI/arch-limine
   fi
 
-	# Sets up plymouth & OverlayFS w. `limine-snapper-sync`
+  # Sets up plymouth & OverlayFS w. `limine-snapper-sync`
   hooks_setup
 
   # Adds old kernel parameters to new ones and to be read from `/etc/kernel/cmdline`
   # Which is a more universal placement for kernel parameters and where `limine-mkinitcpio-hook`
-	# will read them from
-	#
+  # will read them from
+  #
   # `resume` & `resume_offset` are added for hibernation support and are needed as
   # we are using a swapfile as our swap space
-	old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
+  old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
   new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30"
 
-  echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
+  echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline
 
   # Automatically enable preloading of NVIDIA modules in order to see the plymouth
   # screen actually show up; NOTE: this breaks hibernation; also preloads the k10temp
@@ -269,81 +286,84 @@ case $(cat /etc/hostname) in
   new_modules="MODULES=( nvidia nvidia_modeset nvidia_uvm nvidia_drm k10temp )"
   sudo sed --in-place=.bak "s/^MODULES=.*/$new_modules/" /etc/mkinitcpio.conf
 
-	tpm_encryption_setup
+  tpm_encryption_setup
 
-	user_settings_setup
+  user_settings_setup
 
-        ;;
-    "neptune")
+  ;;
+  "neptune")
 
-	prepare_steam
+  prepare_steam
 
   # Refresh repos so we may install packages
   sudo pacman -Syu
-	# Install dependencies eplicitly which, if not specified, would
-	# lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
-	# Other dependencies exist throughout the insall, but these are not as
-	# consequential to ur system state as these are; ie just click <Enter> through it
+  # Install dependencies eplicitly which, if not specified, would
+  # lead to issues ie using lib32-nvidia on our Intel laptop and vice versa
+  # Other dependencies exist throughout the insall, but these are not as
+  # consequential to ur system state as these are; ie just click <Enter> through it
   sudo pacman -S --asdeps pipewire-jack ntsync-autoload lib32-vulkan-intel
-	# Install packages from list
+  # Install packages from list
   sudo pacman -S --needed - < ../pkgs/pkglist-neptune.txt
   sudo pacman -S --needed --asdeps - < ../pkgs/optdeppkglist-neptune.txt
 
-	systemd_units_enable
-	sudo systemctl enable bluetooth --now
-	sudo systemctl enable thermald --now
+  systemd_units_enable
+  sudo systemctl enable bluetooth --now
+  sudo systemctl enable thermald --now
 
-	firewall_setup
+  firewall_setup
 
-	paru_setup
+  paru_setup
 
-	# Install AUR packages with newly installed Paru
+  # Install AUR packages with newly installed Paru
   # Extra commands needed as `paru-debug` will show up in the list
   # which is not on the AUR which results in an error
   paru -Ta - < ../pkgs/foreignpkglist-neptune.txt > ../pkgs/tmp.txt
   paru -S --needed - < ../pkgs/tmp.txt
-	# Clean up temp file
+  # Clean up temp file
   rm ../pkgs/tmp.txt
 
-	# Includes snapper config setup & swapfile
-	btrfs_setup
+  # Sets up Ananicy-cpp with rules from CachyOS' repo
+  ananicy-cpp_rules
 
-	aur_package_setup
+  # Includes snapper config setup & swapfile
+  btrfs_setup
 
-	# Removes obsolete EFI/boot entries *AFTER* `limine-mkinitcpio-hook` generates
+  aur_package_setup
+
+  # Removes obsolete EFI/boot entries *AFTER* `limine-mkinitcpio-hook` generates
   # its own, more organized entries
   # Preserves the boot partition if the AUR Limine tools ie `limine-mkinitcpio-hook`
   # and `limine-snapper=sync` can not be installed or fail
   if [ "$limine_fail" -eq 0 ]; then
-          sudo rm -r /boot/EFI/arch-limine
+  sudo rm -r /boot/EFI/arch-limine
   fi
 
-	# Sets up plymouth & OverlayFS w. `limine-snapper-sync`
-	hooks_setup
+  # Sets up plymouth & OverlayFS w. `limine-snapper-sync`
+  hooks_setup
 
   # Adds old kernel parameters to new ones and to be read from `/etc/kernel/cmdline`
   # Which is a more universal placement for kernel parameters and where `limine-mkinitcpio-hook`
-	# will read them from
-	#
+  # will read them from
+  #
   # `resume` & `resume_offset` are added for hibernation support and are needed as
   # we are using a swapfile as our swap space
-	old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
+  old_kernel_cmdline=$( sudo cat /boot/EFI/arch-limine/limine.conf | grep "cmdline:" | sed -n -e 's/^.*:\ //p' )
   new_kernel_cmdline="$old_kernel_cmdline splash quiet zswap.max_pool_percent=30 resume=/dev/mapper/root resume_offset=$(sudo btrfs inspect-internal map-swapfile -r /.swap/swapfile ) rcutree.enable_rcu_lazy=1"
 
-  echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline 
+  echo "$new_kernel_cmdline" | sudo tee /etc/kernel/cmdline
 
-	tpm_encryption_setup
+  tpm_encryption_setup
 
-	user_settings_setup
+  user_settings_setup
 
-        ;;
-    *)
+  ;;
+  *)
   printf "\nERROR: hostname does not match with any of the preconfigured\n"
   printf "options. These include: \"poseidon\" (desktop) and \"neptune\" (laptop)\n."
   printf "Fix this if you wish to continue running this script.\n\n"
-	printf "Exiting...\n\n"
+  printf "Exiting...\n\n"
   exit 1
-        ;;
+  ;;
 esac
 
 # Finishing touches :3
