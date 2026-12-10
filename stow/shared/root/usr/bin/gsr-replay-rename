@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+appName=$(cat /tmp/gsr-appname.txt)
+
+newName=$(echo "$1" | sed  -e "s/${appName}.*/${appName}\/$(date +"$appName - %Y-%m-%d %H-%M-%S").mkv/")
+# newName=$(echo "$1" | sed  -e "s/${appName}.*/${appName}\/\"$(date +"$appName - %Y-%m-%d %H-%M-%S")\".mkv/")
+mv "$1" "$newName"

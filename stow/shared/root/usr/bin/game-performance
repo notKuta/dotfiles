@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Helper script to enable the performance gov with proton or others
+#if command -v powerprofilesctl &>/dev/null; then
+#    PROFILE_CMD="powerprofilesctl"
+#elif command -v tlpctl &>/dev/null; then
+#    PROFILE_CMD="tlpctl"
+#else
+#    echo "Error: Neither powerprofilesctl nor tlpctl found" >&2
+#    exit 1
+#fi
+
+# Don't fail if the CPU driver doesn't support performance power profile
+#if ! "$PROFILE_CMD" list | grep -q 'performance:'; then
+#    # exec "$@"
+#    echo "Error: Performance mode not supported by CPU."
+#    exit 1
+#fi
+
+powerprofilesctl launch -p performance \
+    -r "Launched with Arch game-performance utility" -- "$@" 

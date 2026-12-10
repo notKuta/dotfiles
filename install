@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Define varibales which will be used
 host="$(cat /etc/hostname)"

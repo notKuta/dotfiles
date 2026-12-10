@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+powerProfile=$( cat /tmp/powerprofile.txt )
+powerprofilesctl set "$powerProfile"
+rm /tmp/powerprofile.txt

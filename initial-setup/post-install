@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # *********PRE-STEPS WHICH MUST BE DONE*********
 # Before continuing, make sure to have Git setup in order
