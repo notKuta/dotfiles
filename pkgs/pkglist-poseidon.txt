@@ -71,7 +71,6 @@ kwayland
 kwin
 kwrited
 layer-shell-qt
-lib32-gamemode
 libkscreen
 libksysguard
 libplasma
