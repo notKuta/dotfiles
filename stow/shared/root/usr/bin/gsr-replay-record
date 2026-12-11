@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+# Send audio cues w/ sound effects defined in `/usr/share/sounds` as defined
+# in this commit: https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/5213
+pkill --signal SIGRTMIN --full "^gpu-screen-recorder" && sleep 0.5 && notify-send -u normal "Recording started/ended" \
+          --app-name="GPU Screen Recorder" --hint=string:sound-name:message-contact-in \
+          --app-icon=/home/"$USER"/dotfiles/misc/gpu-screen-recorder/icons/tray_recording.png

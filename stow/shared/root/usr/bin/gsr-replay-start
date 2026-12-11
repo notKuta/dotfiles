@@ -23,7 +23,7 @@ notify-send -u low "Replay started" --app-name "GPU Screen Recorder" --app-icon=
 # notify-send -u low "Replay started" --app-name "GPU Screen Recorder"
 
 # Run in the background while piping all output to /dev/null i.e. nothing
-nohup gpu-screen-recorder -w "HDMI-A-1" -c mkv -f 60 -cursor yes -a default_output -a default_input \
-                      -k hevc -q 50000 -bm cbr -cr limited -pixfmt yuv420 -encoder gpu \
+nohup gpu-screen-recorder -w portal -c mkv -f 60 -cursor yes -a default_output -a default_input \
+                      -k av1 -q 50000 -bm cbr -cr limited -pixfmt yuv420 -encoder gpu \
                       -fallback-cpu-encoding no -r 60 -replay-storage ram -sc /usr/bin/gsr-replay-rename \
-                      -o "$HOME/Videos/$appName" &>/dev/null & 
+                      -o "$HOME/Videos/$appName" -ro "$HOME/Videos/$appName" &>/dev/null & 

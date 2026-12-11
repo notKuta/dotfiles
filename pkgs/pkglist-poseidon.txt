@@ -71,6 +71,7 @@ kwayland
 kwin
 kwrited
 layer-shell-qt
+lib32-mangohud
 libkscreen
 libksysguard
 libplasma
