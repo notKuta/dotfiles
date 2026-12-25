@@ -92,6 +92,7 @@ networkmanager
 noise-suppression-for-voice
 nss-mdns
 ocean-sound-theme
+okular
 opencl-headers
 openssh
 oxygen
