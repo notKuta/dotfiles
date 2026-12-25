@@ -241,7 +241,7 @@ LIMIT_USAGE_PERCENT=85
 ### "auto" will delete all snapshot boot entries, including all kernel versions.
 ###
 ### Default: "auto" if unset
-MAX_SNAPSHOT_ENTRIES=10
+MAX_SNAPSHOT_ENTRIES=20
 
 ### Exclude Snapshot Types
 ### If a snapshot has a matching type, it will not be added into Limine.
