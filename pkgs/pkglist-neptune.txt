@@ -128,7 +128,6 @@ prismlauncher
 protontricks
 qbittorrent
 qqc2-breeze-style
-ranger
 reflector
 rsync
 samba

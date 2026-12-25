@@ -23,7 +23,7 @@ UNIQUE_NUMBERS="yes"
 
 
 # users and groups allowed to work with config
-ALLOW_USERS=""
+ALLOW_USERS="kuta"
 ALLOW_GROUPS=""
 
 # sync users and groups from ALLOW_USERS and ALLOW_GROUPS to .snapshots
