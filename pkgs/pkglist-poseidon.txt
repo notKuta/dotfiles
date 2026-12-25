@@ -162,6 +162,5 @@ wget
 wireguard-tools
 xdg-desktop-portal-kde
 xdg-terminal-exec
-xdotool
 xorg-xlsclients
 yasm

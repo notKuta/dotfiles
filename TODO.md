@@ -12,3 +12,7 @@
   when using the `Snapper` command.
   An issue with this is that `kuta` is hard-coded as an allowed user;
   try to abstract this with using $USER or $SUDO_USER to fix this
+
+- Make a git wrapper script in order to automatically run
+  `sudo chown --recursive kuta: ~/dotfiles` so as to fix any issues
+  with root-owned files under stow/ messing up under git.
